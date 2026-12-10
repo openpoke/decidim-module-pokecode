@@ -1,0 +1,10 @@
+---
+de:
+  decidim:
+    pokecode:
+      staging_warning:
+        title: "Warnung: Staging-Umgebung"
+        message: "E-Mails, die von dieser Instanz gesendet werden, erreichen möglicherweise nicht die vorgesehenen Empfänger. Zulässige Empfängeradressen: %{emails}."
+      invitations_disabled_warning:
+        title: "Warnung: Einladungen deaktiviert"
+        message: "Einladungs-E-Mails sind in dieser Instanz derzeit deaktiviert. Benutzerinnen und Benutzer erhalten keine Einladungs-E-Mails."

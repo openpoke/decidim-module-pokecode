@@ -1,0 +1,10 @@
+---
+it:
+  decidim:
+    pokecode:
+      staging_warning:
+        title: "Avviso: ambiente di preproduzione"
+        message: "Le email inviate da questa istanza potrebbero non raggiungere i destinatari previsti. Gli indirizzi di destinazione consentiti sono: %{emails}."
+      invitations_disabled_warning:
+        title: "Avviso: inviti disattivati"
+        message: "Le email di invito sono attualmente disattivate in questa istanza. Gli utenti non riceveranno email di invito."

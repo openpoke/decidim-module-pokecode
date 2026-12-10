@@ -1,0 +1,10 @@
+---
+ca:
+  decidim:
+    pokecode:
+      staging_warning:
+        title: "Avís: entorn de preproducció"
+        message: "És possible que els correus electrònics enviats des d'aquesta instància no arribin als destinataris previstos. Les adreces de destinació permeses són: %{emails}."
+      invitations_disabled_warning:
+        title: "Avís: invitacions desactivades"
+        message: "Els correus electrònics d'invitació estan desactivats en aquesta instància. Les persones usuàries no rebran correus electrònics d'invitació."
