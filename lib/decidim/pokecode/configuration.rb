@@ -48,6 +48,9 @@ module Decidim
     mattr_accessor :disable_invitations,
                    default: Decidim::Env.new("DISABLE_INVITATIONS", false).present?
 
+    mattr_accessor :open_data_hardening_enabled,
+                   default: Decidim::Env.new("DISABLE_OPEN_DATA_HARDENING", false).blank?
+
     mattr_accessor :content_security_policies_extra,
                    default: {
                      "connect-src" => ENV.fetch("CONTENT_SECURITY_POLICY", "").split,

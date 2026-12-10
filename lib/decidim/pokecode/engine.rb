@@ -88,6 +88,21 @@ module Decidim
         end
       end
 
+      initializer "pokecode.open_data_hardening", before: :load_config_initializers do
+        next unless Decidim::Pokecode.open_data_hardening_enabled
+
+        def Decidim.open_data_manifests
+          [
+            CoreDataManifest.new(
+              name: :taxonomies,
+              collection: ->(organization) { Decidim::Taxonomy.where(organization:) },
+              serializer: Decidim::Exporters::OpenDataTaxonomySerializer,
+              include_in_open_data: true
+            )
+          ]
+        end
+      end
+
       initializer "pokecode.solid_queue" do
         if Decidim::Pokecode.solid_queue_enabled
           # The dashboard is protected by the Decidim session, so the authenticity token can be verified
