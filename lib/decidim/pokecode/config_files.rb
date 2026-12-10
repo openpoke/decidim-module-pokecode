@@ -13,7 +13,7 @@ module Decidim
       ".ruby-version" => [
         "3.4.13"
       ],
-      ".github/workflows/dependabot.yml" => [
+      ".github/dependabot.yml" => [
         "schedule:",
         "weekly"
       ],
