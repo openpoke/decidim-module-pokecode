@@ -37,10 +37,63 @@ This plugin relies on the command `decidim:upgrade` to make sure common files ar
 | `CONTENT_SECURITY_POLICY` | Sets custom Content Security Policy headers for enhanced security. When set, it is added to the default CSP configuration. | `""` (disabled) | |
 | `ALLOWED_RECIPIENTS` | A list of emails or domains that must match in order to send an email, separated by spaces. For instance `@pokecode.net johnsmith@gmail.com`. Exact email addresses (without a leading `@`) must match the full recipient email, while domain patterns starting with `@` are matched as suffixes of the recipient email. Leave empty to disable any interception. | `""` |
 | `DISABLE_INVITATIONS` | Prevents all invitation emails from being sent by intercepting emails with the `invitation-instructions` header. This is useful for development or testing environments. | `false` | |
-| `DISABLE_OPEN_DATA_HARDENING` | Set to `true` to skip Pokecode's open data override. By default, Pokecode limits Decidim's core open data exports to taxonomies. | `false` | |
+| `DISABLE_OPEN_DATA_HARDENING` | Set to `true` to keep the open data exports and the API as Decidim provides them (see [Privacy](#privacy)). | `false` | |
 | `DISABLE_EMAIL_WHITE_HEADER` | Disables the white header deface override injected into email and newsletter layouts (`layouts/decidim/mailer` and `layouts/decidim/newsletter_base`). | `false` | |
 | `DISABLE_LOCALE_GET_PATH` | Disables the locale-switching via GET request (`GET /locale`). When enabled, the route is registered as `set_locale` so the locale can be changed with a plain link instead of a form POST. | `false` | |
 | `FORCE_DEFAULT_LOCALE` | Forces the use of the default locale even though the user's browser might have other locales, but keeps the user-defined behaviour| `false` | |
+
+## Privacy
+
+### Open data
+
+Unless `DISABLE_OPEN_DATA_HARDENING` is set to `true`:
+
+- Of the exports of Decidim's core (users, moderated users, moderations and taxonomies), only the taxonomies are kept.
+- The other exports do not include the authors, the participants who liked a proposal or the hashes of the IP addresses:
+
+  | Export | Removed columns |
+  |---|---|
+  | `proposals` | `author/*`, `likes/user_likes` |
+  | `proposal_comments`, `meeting_comments`, `debate_comments`, `post_comments`, `result_comments` | `author/*` |
+  | `debates` | `author/*`, `last_comment_by/*` |
+  | `meetings`, `posts` | `author/*` |
+  | `published_survey_user_responses` | `ip_hash` |
+  | `initiatives` | `authors/*` |
+
+  The mentions of participants in the texts of any export are replaced by `[participant]`. Any other personal data written by the participants in the texts is exported as is.
+
+  The exports available in the admin are not changed. The serializers used for the components are defined in `Decidim::Pokecode.open_data_serializers`.
+- `/open-data/download/:resource` returns a 404 for any resource that is not part of the open data (e.g. `users`), even if an old file still exists.
+
+The files generated before installing the module, or with a previous version, include personal data. A data migration (`data:migrate`, run by `entrypoint.sh` in every deployment) removes them once. Decidim generates them again with the `decidim:open_data:export` task (scheduled daily in `config/recurring.yml`) or when someone requests them.
+
+To remove them at any other time, for instance if the storage failed during the data migration or if `DISABLE_OPEN_DATA_HARDENING` was set to `true` when it ran. Run it also after a deployment without downtime, because the previous version can generate the files again until it stops:
+
+```bash
+bin/rails pokecode:open_data:purge
+```
+
+### API
+
+Decidim publishes the same data in its API (`/api`) without signing in. Unless `DISABLE_OPEN_DATA_HARDENING` is set to `true`:
+
+| Query | Who can read it |
+|---|---|
+| `moderations`, `moderatedUsers` | Admins who accepted the admin terms of use |
+| `users`, `user` | Signed in participants (needed to mention others) |
+
+These queries return an empty result to anyone else. The rest of the API is not changed, so the authors of the proposals, comments, etc. are visible as they are in the pages. To require signing in for the whole API, use Decidim's `DECIDIM_API_FORCE_API_AUTHENTICATION`.
+
+### Service worker
+
+The module replaces Decidim's service worker (`app/packs/src/decidim/sw/sw.js`). It does not depend on `DISABLE_OPEN_DATA_HARDENING`:
+
+- The pages under `account`, `conversations`, `notifications`, `notifications_settings`, `profiles`, `download_your_data`, `authorizations`, `private_downloads`, `change_password` and `solid_queue` are not cached (Decidim only excludes `admin` and `users`).
+- Any other page is cached only for visitors: the pages rendered for a signed in participant are sent with `Cache-Control: no-store` and are not cached. When offline, signed in participants see the offline page instead of the visited pages.
+- The cache of visited pages is removed when a session starts or ends (sign in, sign out, account deletion and session timeout with the page open), and when a new version of the service worker is activated.
+- The offline page is requested without cookies, so it does not include the participant's data and its language is the one of the browser (or the default one with `FORCE_DEFAULT_LOCALE`). It is available without signing in, also when the organization requires it for the other pages.
+
+An application with its own `app/packs/src/decidim/sw/sw.js` keeps using that file. Remove it to use the one of the module; `decidim:upgrade` shows a warning while it exists.
 
 ## Background jobs
 

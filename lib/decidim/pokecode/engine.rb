@@ -11,6 +11,9 @@ module Decidim
         Decidim::Notification.include(Decidim::Pokecode::NotificationOverride)
         Rails.logger.info "[Decidim::Pokecode] Notification override applied."
 
+        Decidim::OfflineController.include(Decidim::Pokecode::OfflineControllerOverride)
+        Rails.logger.info "[Decidim::Pokecode] Offline page override applied."
+
         if Decidim::Pokecode.analytics_enabled
           Decidim::ApplicationController.include(Decidim::Pokecode::NeedsAnalyticsCspDirectives)
           Decidim::Admin::ApplicationController.include(Decidim::Pokecode::NeedsAnalyticsCspDirectives)
@@ -79,6 +82,19 @@ module Decidim
           end
         end
 
+        if Decidim::Pokecode.open_data_hardening_enabled
+          Decidim.component_manifests.flat_map(&:export_manifests).select(&:include_in_open_data?).each do |manifest|
+            serializer = Decidim::Pokecode.open_data_serializers[manifest.serializer.name]
+            manifest.open_data_serializer(serializer.constantize) if serializer
+          end
+          Decidim::OpenDataController.include(Decidim::Pokecode::OpenDataControllerOverride)
+          Decidim::OpenDataExporter.prepend(Decidim::Pokecode::OpenDataExporterOverride)
+          Decidim::Api::QueryType.prepend(Decidim::Pokecode::ApiQueryOverride)
+          Rails.logger.info "[Decidim::Pokecode] Open data and API hardening enabled."
+        else
+          Rails.logger.info "[Decidim::Pokecode] Open data and API hardening disabled."
+        end
+
         if Decidim::Pokecode.force_default_locale_enabled
           Decidim::ApplicationController.include(Decidim::Pokecode::ForceDefaultLocale)
           Decidim::Admin::ApplicationController.include(Decidim::Pokecode::ForceDefaultLocale)
@@ -100,6 +116,18 @@ module Decidim
               include_in_open_data: true
             )
           ]
+        end
+
+        # The manifest keeps the first open data serializer it gets and the initiatives already set one,
+        # so the authors are removed in its event
+        ActiveSupport::Notifications.subscribe("decidim.serialize.initiatives.open_data_initiative_serializer") do |_event_name, data|
+          data[:serialized_data].delete(:authors)
+        end
+      end
+
+      initializer "pokecode.data_migrate", after: "decidim_core.data_migrate" do
+        DataMigrate.configure do |config|
+          config.data_migrations_path << root.join("db/data").to_s
         end
       end
 

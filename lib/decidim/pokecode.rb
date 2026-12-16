@@ -18,6 +18,8 @@ end
 require "solid_queue"
 require "solid_queue_monitor" if Decidim::Pokecode.solid_queue_enabled
 
+require "decidim/pokecode/open_data"
+require "decidim/pokecode/api_query_override"
 require "decidim/pokecode/admin"
 require "decidim/pokecode/engine"
 require "decidim/pokecode/admin_engine"
