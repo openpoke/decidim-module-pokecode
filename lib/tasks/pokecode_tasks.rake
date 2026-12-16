@@ -31,4 +31,26 @@ namespace :pokecode do
     Rake::Task["railties:install:migrations"].reenable
     Rake::Task["railties:install:migrations"].invoke
   end
+
+  desc "Warns when the application has its own service worker, which replaces the one of the module."
+  task :check_service_worker do
+    path = "app/packs/src/decidim/sw/sw.js"
+    next unless Rails.root.join(path).exist?
+
+    puts "⚠️ #{path} replaces the service worker of decidim-pokecode, so private pages can be cached. Remove the file to use the one of the module."
+  end
+
+  namespace :open_data do
+    desc "Removes the generated open data files of all organizations. Decidim generates them again when needed."
+    task purge: :environment do
+      removed, failed = Decidim::Pokecode::OpenData.purge_files
+
+      removed.each { |filename| puts "Removed #{filename}" }
+      puts "#{removed.size} open data files removed"
+      next if failed.empty?
+
+      errors = failed.map { |filename, error| "#{filename}: #{error}" }
+      abort "Could not remove these files, run the task again:\n#{errors.join("\n")}"
+    end
+  end
 end
