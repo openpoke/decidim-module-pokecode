@@ -75,7 +75,7 @@ module Decidim
       it "uses the CDN path and escapes each segment of the S3 key" do
         allow(Decidim::Pokecode).to receive(:aws_cdn_host).and_return("https://cdn.example.com/assets/")
         client = Aws::S3::Client.new(region: "eu-west-1", stub_responses: true)
-        object = Aws::S3::Object.new("example-bucket", "reports/a b#1.pdf", client: client)
+        object = Aws::S3::Object.new("example-bucket", "reports/a b#1.pdf", client:)
 
         expect(object.public_url).to eq("https://cdn.example.com/assets/reports/a%20b%231.pdf")
       end

@@ -223,7 +223,7 @@ module Decidim
             end
 
             formatter = config.rails_semantic_logger.respond_to?(:format) ? config.rails_semantic_logger.format : :default
-            config.semantic_logger.add_appender(io: $stdout, formatter: formatter)
+            config.semantic_logger.add_appender(io: $stdout, formatter:)
             Rails.logger.info "[Decidim::Pokecode] SemanticLogger logging to STDOUT enabled."
           else
             logger = ActiveSupport::Logger.new($stdout)
