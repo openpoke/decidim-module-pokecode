@@ -16,7 +16,9 @@ module Decidim
           next unless options[:scope] == :user && env["decidim.current_organization"]
 
           request = ActionDispatch::Request.new(env)
-          request.session[:user_locale] = Decidim::LocaleRouterDetector.new(request, request.path_parameters).locale
+          # The detector calls to_sym on the locale, which can be an array or hash in the query string.
+          request.parameters.delete(:locale) unless request.parameters[:locale].is_a?(String)
+          request.session[:user_locale] = Decidim::LocaleRouterDetector.new(request, request.parameters).locale
         end
       end
 

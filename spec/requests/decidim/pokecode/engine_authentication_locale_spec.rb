@@ -20,6 +20,18 @@ describe Decidim::Pokecode::Engine do
     expect(flash[:alert]).to eq(I18n.t!("devise.failure.unauthenticated", locale: :es))
   end
 
+  it "uses a string locale on a route without a locale prefix" do
+    get "/private_downloads/1", params: { locale: "es" }
+
+    expect(flash[:alert]).to eq(I18n.t!("devise.failure.unauthenticated", locale: :es))
+  end
+
+  it "ignores an array locale on a route without a locale prefix" do
+    get "/private_downloads/1", params: { locale: ["es"] }
+
+    expect(flash[:alert]).to eq(I18n.t!("devise.failure.unauthenticated", locale: :ca))
+  end
+
   it "rejects a locale unavailable on the current host" do
     host! create(:organization, available_locales: %w(es), default_locale: "es").host
     get "/ca/admin"
