@@ -22,6 +22,19 @@ module Decidim
       it "loads RailsSemanticLogger" do
         expect(defined?(RailsSemanticLogger)).to be_truthy
       end
+
+      it "configures stdout in production without using removed logger options" do
+        allow(ENV).to receive(:[]).and_call_original
+        allow(ENV).to receive(:[]).with("RAILS_LOG_TO_STDOUT").and_return("1")
+        allow(Rails.env).to receive(:production?).and_return(true)
+        allow($stdout).to receive(:sync=)
+        allow(SemanticLogger).to receive(:appenders).and_return([])
+        allow(SemanticLogger).to receive(:add_appender)
+
+        Decidim::Pokecode::Engine.instance.initializers.find { |initializer| initializer.name == "pokecode.logger" }.run
+
+        expect(SemanticLogger).to have_received(:add_appender).with(io: $stdout, formatter: :default)
+      end
     else
       it "does not load RailsSemanticLogger" do
         expect(defined?(RailsSemanticLogger)).to be_falsey
@@ -57,6 +70,14 @@ module Decidim
     if Decidim::Pokecode.aws_cdn_host.present?
       it "loads Aws::S3" do
         expect(Aws::S3::Object.included_modules).to include(Decidim::Pokecode::S3ObjectOverride)
+      end
+
+      it "uses the CDN path and escapes each segment of the S3 key" do
+        allow(Decidim::Pokecode).to receive(:aws_cdn_host).and_return("https://cdn.example.com/assets/")
+        client = Aws::S3::Client.new(region: "eu-west-1", stub_responses: true)
+        object = Aws::S3::Object.new("example-bucket", "reports/a b#1.pdf", client:)
+
+        expect(object.public_url).to eq("https://cdn.example.com/assets/reports/a%20b%231.pdf")
       end
     else
       it "does not load Aws::S3" do
