@@ -203,14 +203,14 @@ module Decidim
         if ENV["RAILS_LOG_TO_STDOUT"].present?
           if defined?(SemanticLogger) && Rails.env.production?
             $stdout.sync = true
-            config.rails_semantic_logger.add_file_appender = false
 
             # Remove any existing file appenders
             SemanticLogger.appenders.each do |appender|
               SemanticLogger.remove_appender(appender) if appender.is_a?(SemanticLogger::Appender::File)
             end
 
-            config.semantic_logger.add_appender(io: $stdout, formatter: config.rails_semantic_logger.format)
+            formatter = config.rails_semantic_logger.respond_to?(:format) ? config.rails_semantic_logger.format : :default
+            config.semantic_logger.add_appender(io: $stdout, formatter: formatter)
             Rails.logger.info "[Decidim::Pokecode] SemanticLogger logging to STDOUT enabled."
           else
             logger = ActiveSupport::Logger.new($stdout)
