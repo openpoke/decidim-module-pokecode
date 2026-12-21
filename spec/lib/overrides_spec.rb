@@ -25,7 +25,7 @@ checksums = [
   {
     package: "aws-sdk-s3",
     files: {
-      "/lib/aws-sdk-s3/customizations/object.rb" => "6028eb1988609943ac71797f63798fb6"
+      "/lib/aws-sdk-s3/customizations/object.rb" => "95d0e820420cc8ba0d64cafffac94510"
     }
   }
 ]
