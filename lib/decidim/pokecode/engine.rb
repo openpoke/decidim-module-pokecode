@@ -10,15 +10,13 @@ module Decidim
         # On a first visit to /admin, the route constraint can reject a logged-out
         # visitor before LocaleSwitcher sets session[:user_locale]. Decidim’s Devise
         # failure app then falls back to English even if the organization disables it.
-        # TODO: Remove this initializer once upstream uses the organization-approved
-        # route locale for authentication failures without a session locale.
+        # TODO: Remove this initializer once upstream uses the organization’s
+        # locale settings for authentication failures without a session locale.
         Warden::Manager.before_failure do |env, options|
           next unless options[:scope] == :user && env["decidim.current_organization"]
 
           request = ActionDispatch::Request.new(env)
-          # The detector calls to_sym on the locale, which can be an array or hash in the query string.
-          request.parameters.delete(:locale) unless request.parameters[:locale].is_a?(String)
-          request.session[:user_locale] = Decidim::LocaleRouterDetector.new(request, request.parameters).locale
+          request.session[:user_locale] = Decidim::Pokecode::AuthenticationLocale.for(request)
         end
       end
 
