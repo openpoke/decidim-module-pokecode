@@ -51,6 +51,17 @@ module Decidim
     mattr_accessor :open_data_hardening_enabled,
                    default: Decidim::Env.new("DISABLE_OPEN_DATA_HARDENING", false).blank?
 
+    # Open data serializers (values) that replace the ones of the components (keys)
+    mattr_accessor :open_data_serializers,
+                   default: {
+                     "Decidim::Proposals::ProposalSerializer" => "Decidim::Pokecode::OpenData::ProposalSerializer",
+                     "Decidim::Comments::CommentSerializer" => "Decidim::Pokecode::OpenData::CommentSerializer",
+                     "Decidim::Debates::DebateSerializer" => "Decidim::Pokecode::OpenData::DebateSerializer",
+                     "Decidim::Meetings::MeetingSerializer" => "Decidim::Pokecode::OpenData::MeetingSerializer",
+                     "Decidim::Blogs::PostSerializer" => "Decidim::Pokecode::OpenData::PostSerializer",
+                     "Decidim::Surveys::UserResponsesSerializer" => "Decidim::Pokecode::OpenData::UserResponsesSerializer"
+                   }
+
     mattr_accessor :content_security_policies_extra,
                    default: {
                      "connect-src" => ENV.fetch("CONTENT_SECURITY_POLICY", "").split,

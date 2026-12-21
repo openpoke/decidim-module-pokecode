@@ -14,6 +14,7 @@ namespace :decidim do
     # :"decidim_api:generate_docs",
     :"pokecode:install_migrations",
     :"solid_queue:update",
-    :"pokecode:copy_config_files"
+    :"pokecode:copy_config_files",
+    :"pokecode:check_service_worker"
   ]
 end
